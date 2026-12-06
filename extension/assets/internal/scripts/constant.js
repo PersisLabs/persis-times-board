@@ -19,6 +19,7 @@ const Constant = {
         updateContentDelayDuration: Utility.seconds(60),
         changelogs: [
             'Jadwal salat dihitung dengan hisab PERSIS Times (DHR PP PERSIS)',
+            'Tanggal Hijriah memakai kalender PERSIS (kriteria MABIMS)',
             'Perhitungan berjalan lokal di browser, tetap tampil saat offline',
             'Rilis perdana PERSIS Times Board, berbasis Muslim Board'
         ]

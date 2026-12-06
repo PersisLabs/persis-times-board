@@ -12,6 +12,7 @@ Proyek ini adalah fork dari [Muslim Board](https://github.com/novalagung/muslimb
 | Metode | Bisa dipilih (MWL, ISNA, Kemenag, ...) | Tetap **Persatuan Islam**: subuh −20°, isya −18°, hisab VSOP87D + ELPMPP02 |
 | Offline | Butuh cache dari server | Jadwal tetap bisa dihitung tanpa internet |
 | Ketinggian lokasi | Tidak dipakai | Dipakai bila GPS memberikan ketinggian |
+| Tanggal Hijriah | `moment-hijri` (Umm al-Qura) | Kalender PERSIS, kriteria **MABIMS** (tinggi hilal ≥ 3°, elongasi ≥ 6,4°), dihitung lokal |
 
 Mode lokasi yang didukung:
 

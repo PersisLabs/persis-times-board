@@ -21,9 +21,11 @@
                 $('.time .minute').text(minute)
                 $('.date .text').text(dateFull)
 
-                const monthHijr = I18n.getText(`monthHijr${Utility.now().format('iM')}`)
-                const dateHijr = Utility.now().format('iD $1 iYYYY')
-                    .replace('$1', monthHijr) + ' AH'
+                // kalender Hijriah PERSIS (kriteria MABIMS); fallback ke moment-hijri jika gagal
+                const hijr = PersisCalendar.getHijriDate(Utility.now())
+                    || { day: Utility.now().format('iD'), month: Utility.now().format('iM'), year: Utility.now().format('iYYYY') }
+                const monthHijr = I18n.getText(`monthHijr${hijr.month}`)
+                const dateHijr = `${hijr.day} ${monthHijr} ${hijr.year} AH`
                 $('.date-hijr .text').text(dateHijr)
             }
 

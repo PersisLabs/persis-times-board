@@ -94,3 +94,68 @@ const PersisPrayer = {
         }
     },
 }
+
+// Kalender Hijriah PERSIS: kriteria MABIMS (tinggi hilal ≥ 3°, elongasi ≥ 6,4°), sama dengan
+// times.persis.or.id. Satu hitungan ~80 ms, jadi hasil di-cache per tanggal Masehi
+// (memori + localStorage) karena jam dashboard di-render tiap detik.
+const PersisCalendar = {
+    criteria: 'MABIMS',
+    storageKeyPrefix: 'data-persis-hijri-mabims-',
+    memoryCache: {},
+    calendarService: null,
+
+    // { day, month (1-12), year } atau null jika gagal (pemanggil memakai fallback)
+    getHijriDate(gregorianMoment) {
+        const key = gregorianMoment.format('YYYY-MM-DD')
+        if (this.memoryCache[key]) {
+            return this.memoryCache[key]
+        }
+
+        const storageKey = this.storageKeyPrefix + key
+        try {
+            const stored = JSON.parse(localStorage.getItem(storageKey) || 'null')
+            if (stored && stored.day && stored.month && stored.year) {
+                this.memoryCache[key] = stored
+                return stored
+            }
+        } catch (err) {
+            localStorage.removeItem(storageKey)
+        }
+
+        try {
+            if (typeof PersisTimes === 'undefined') {
+                throw new Error('library PERSIS Times belum termuat')
+            }
+            if (!this.calendarService) {
+                this.calendarService = new PersisTimes.CalendarService()
+            }
+
+            // format: "<Hari, tgl Bulan tahun> M | <tgl> <Bulan Hijriah> <tahun> H"
+            const text = this.calendarService.serviceKalenderHijriahMABIMS(
+                gregorianMoment.date(),
+                gregorianMoment.month() + 1,
+                gregorianMoment.year()
+            )
+            const hijriPart = String(text).split('|')[1] || ''
+            const match = hijriPart.trim().match(/^(\d+)\s+(.+?)\s+(\d+)\s*H$/)
+            if (!match) {
+                throw new Error(`format kalender tidak dikenali: ${text}`)
+            }
+
+            const month = this.calendarService.namaBulanHijriah.indexOf(match[2]) + 1
+            if (month < 1) {
+                throw new Error(`nama bulan Hijriah tidak dikenali: ${match[2]}`)
+            }
+
+            const result = { day: Number(match[1]), month, year: Number(match[3]) }
+            this.memoryCache[key] = result
+            localStorage.setItem(storageKey, JSON.stringify(result))
+            Utility.removeLocalStorageItemsByPrefix((k) => k.indexOf(this.storageKeyPrefix) === 0 && k !== storageKey)
+            return result
+        } catch (err) {
+            Utility.error('kalender Hijriah PERSIS gagal, pakai fallback', err)
+            this.memoryCache[key] = null
+            return null
+        }
+    },
+}
