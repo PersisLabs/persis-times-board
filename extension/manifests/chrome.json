@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Muslim Board",
-  "short_name": "muslimboard",
-  "version": "2.16.1",
-  "description": "Personal Dashboard for Muslim",
+  "name": "PERSIS Times Board",
+  "short_name": "persis-times-board",
+  "version": "1.0.0",
+  "description": "Dashboard new-tab untuk Muslim dengan jadwal salat hisab PERSIS Times (DHR PP PERSIS)",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

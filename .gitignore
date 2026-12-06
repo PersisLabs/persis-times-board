@@ -4,3 +4,4 @@ webservice/.env
 webservice/utility/scripts/data
 webservice/data
 release
+node_modules/

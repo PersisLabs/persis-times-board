@@ -1707,3 +1707,13 @@ body.is-rtl #swal2-html-container .manual-geolocation label {
     padding-right: 0;
     padding-left: 5px;
 }
+
+/* PERSIS Times Board: keterangan metode hisab (pengganti pemilih metode Aladhan) */
+#swal2-html-container .prayer-calc-settings-persis {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+}
+#swal2-html-container .prayer-calc-settings-persis .prayer-calc-settings-help {
+    margin: 0;
+}

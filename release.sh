@@ -32,7 +32,7 @@ for target in "${TARGETS[@]}"; do
   fi
 
   version="$(node -e "console.log(require(process.argv[1]).version)" "${manifest}")"
-  archive="${OUTPUT_DIR}/muslimboard-${target}-v${version}.zip"
+  archive="${OUTPUT_DIR}/persis-times-board-${target}-v${version}.zip"
   stage="$(mktemp -d)"
 
   rsync -a \

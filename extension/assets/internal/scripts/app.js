@@ -370,6 +370,17 @@
                 .replace('$3', asr)
         },
         renderPrayerCalculationSettingsPanel(currentSettings, flowType = 'coordinate') {
+            // PERSIS Times Board: metode kalkulasi tetap hisab PERSIS Times, tidak ada pilihan metode
+            return `
+                <div class="prayer-calc-settings prayer-calc-settings-persis">
+                    <p class="prayer-calc-settings-help">
+                        Metode perhitungan: <b>${PersisPrayer.methodName}</b>
+                        (subuh &minus;20&deg;, isya &minus;18&deg;), dihitung langsung di perangkat Anda.
+                    </p>
+                </div>
+            `
+        },
+        renderPrayerCalculationSettingsPanelUpstream(currentSettings, flowType = 'coordinate') {
             const isDefaultSelection = this.isPrayerCalculationDefaultSelection.call(this, currentSettings)
             return `
                 <details class="prayer-calc-settings">
@@ -691,12 +702,34 @@
             let data = await Utility.getLatestData(key, async (resolve) => {
                 const month = parseInt(Utility.now().format('MM'), 10)
                 const year = Utility.now().year()
-                const calcQuery = this.getPrayerCalculationQueryParams.call(this, 'coordinate')
-                const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=shalat-schedule-by-coordinate&latitude=${lat}&longitude=${lon}&month=${month}&year=${year}&browserID=${Utility.getBrowserUuid()}${calcQuery}`
-                const response = await Utility.fetch(url)
-                const result = await response.json()
-        
-                resolve(result)
+                // jadwal dihitung lokal dengan hisab PERSIS Times; webservice upstream hanya
+                // dipakai untuk nama alamat (reverse geocode) dan boleh gagal / offline.
+                let address = options.address || ''
+                let countryCode = options.countryCode || ''
+                if (!address) {
+                    try {
+                        const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=shalat-schedule-by-coordinate&latitude=${lat}&longitude=${lon}&month=${month}&year=${year}&browserID=${Utility.getBrowserUuid()}`
+                        const response = await Utility.fetch(url)
+                        const result = await response.json()
+                        if (result?.status_code == 200) {
+                            address = result.data?.address || ''
+                            countryCode = result.data?.countryCode || countryCode
+                        }
+                    } catch (err) {
+                        Utility.log('reverse geocode failed, continue with coordinate only', err)
+                    }
+                }
+
+                resolve(PersisPrayer.buildResponse({
+                    latitude: lat,
+                    longitude: lon,
+                    elevation: options.elevation,
+                    timezone: options.timezone,
+                    month,
+                    year,
+                    address,
+                    countryCode,
+                }))
             }, {
                 ...options,
                 preferValidTodayCache: true,
@@ -723,6 +756,45 @@
             return data
         },
 
+        // koordinat untuk kab/kota dari daftar Kemenag (data-location-id.json)
+        async resolveLocationIDCoordinate(province, kabko, locationID) {
+            const cacheKey = `data-persis-location-coordinate-${locationID}`
+            try {
+                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null')
+                if (cached && Number.isFinite(cached.latitude) && Number.isFinite(cached.longitude)) {
+                    return cached
+                }
+            } catch (err) {
+                localStorage.removeItem(cacheKey)
+            }
+
+            const cityName = String(kabko || '')
+                .replace(/^\s*(KAB\.?|KABUPATEN|KOTA)\s+/i, '')
+                .trim()
+            const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=location-search&q=${encodeURIComponent(cityName)}&limit=10&browserID=${Utility.getBrowserUuid()}`
+            const response = await Utility.fetch(url)
+            const result = await response.json()
+            const items = (result?.data || []).filter((each) => String(each.countryCode).toUpperCase() === 'ID')
+            if (!items.length) {
+                throw new Error(`koordinat untuk ${kabko} tidak ditemukan`)
+            }
+
+            const isKota = /^\s*KOTA\b/i.test(kabko)
+            const normalizedCity = cityName.toLowerCase()
+            const match = items.find((each) => String(each.admin2Name || '').toLowerCase().indexOf(normalizedCity) > -1
+                    && (/^kota\b/i.test(each.admin2Name || '') === isKota))
+                || items.find((each) => String(each.admin2Name || '').toLowerCase().indexOf(normalizedCity) > -1)
+                || items[0]
+
+            const coordinate = {
+                latitude: Number(match.latitude),
+                longitude: Number(match.longitude),
+                timezone: match.timezone || 'Asia/Jakarta',
+            }
+            localStorage.setItem(cacheKey, JSON.stringify(coordinate))
+            return coordinate
+        },
+
         // get prayer time by location id
         async getPrayerTimesByLocationID(province, kabko, locationID) {
             const key = `data-prayer-time-by-location-${locationID}`
@@ -733,12 +805,17 @@
             let data = await Utility.getLatestData(key, async (resolve) => {
                 const month = parseInt(Utility.now().format('MM'), 10)
                 const year = Utility.now().year()
-                const calcQuery = this.getPrayerCalculationQueryParams.call(this, 'location')
-                const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=shalat-schedule-by-location&locationID=${locationID}&province=${province}&city=${kabko}&month=${month}&year=${year}&browserID=${Utility.getBrowserUuid()}${calcQuery}`
-                const response = await Utility.fetch(url)
-                const result = await response.json()
-        
-                resolve(result)
+                // kab/kota Kemenag tidak punya koordinat: cari sekali lewat location-search, lalu cache
+                const coordinate = await this.resolveLocationIDCoordinate.call(this, province, kabko, locationID)
+                resolve(PersisPrayer.buildResponse({
+                    latitude: coordinate.latitude,
+                    longitude: coordinate.longitude,
+                    timezone: coordinate.timezone,
+                    month,
+                    year,
+                    address: `${Utility.toTitleCase(kabko)}, ${Utility.toTitleCase(province)}`,
+                    countryCode: 'id',
+                }))
             }, {
                 preferValidTodayCache: true,
                 resolveFallbackCache: () => Utility.findPrayerLocationCache(locationID)?.data || null
@@ -1638,7 +1715,9 @@
 
                     // handler definition
                     const getPrayerTimesByCoordinateThenRender = async (latitude, longitude, silent = false) => {
-                        const data = await this.getPrayerTimesByCoordinate.call(this, latitude, longitude)
+                        const data = await this.getPrayerTimesByCoordinate.call(this, latitude, longitude, {
+                            elevation: this.geoLocationElevation,
+                        })
                         if (!data) {
                             if (silent) {
                                 return
@@ -1659,6 +1738,8 @@
                     // on automatic mode, first get the current coordinate
                     const location = await Utility.getCurrentLocationCoordinate()
                     const { latitude, longitude } = location.coords
+                    // ketinggian (meter) dari GPS jika tersedia, dipakai hisab terbit/terbenam PERSIS Times
+                    this.geoLocationElevation = Number.isFinite(location.coords.altitude) ? location.coords.altitude : 0
 
                     // and then proceed with getting the prayer times
                     await getPrayerTimesByCoordinateThenRender.call(this, latitude, longitude)
@@ -1699,7 +1780,12 @@
                             this,
                             manualCoordinate.latitude,
                             manualCoordinate.longitude,
-                            options
+                            {
+                                ...options,
+                                address: manualCoordinate.name,
+                                countryCode: manualCoordinate.countryCode,
+                                timezone: manualCoordinate.timezone,
+                            }
                         )
                         if (!data) {
                             throw new Error(I18n.getText('promptErrorFailToGetPrayerTimesMessage'))
@@ -2145,7 +2231,7 @@
                         <p>
                             ${I18n.getText('modalAboutUsText3')
                                 .replace('$1', `<a href='mailto:${Constant.maintainer.email}?subject=${Constant.meta.appName} ${Constant.meta.version} feedback'>${Constant.maintainer.email}</a>`)
-                                .replace('$2', `<a href='https://github.com/novalagung/muslimboard' target='_blank'>GitHub <i class='fa fa-github'></i></a>`)}
+                                .replace('$2', `<a href='https://github.com/PersisLabs/persis-times-board' target='_blank'>GitHub <i class='fa fa-github'></i></a>`)}
                         </p>
                         <p>
                             ${I18n.getText('modalAboutUsGeoNamesAttribution')
@@ -2161,7 +2247,11 @@
                         </div>
                         <hr class='separator'>
                         <p class='copyright text-center'>
-                            Maintained by <a href='https://www.linkedin.com/in/novalagung' target='_blank'>${Constant.maintainer.name}</a>
+                            Maintained by <a href='https://github.com/PersisLabs' target='_blank'>${Constant.maintainer.name}</a>
+                            <br>
+                            Jadwal salat: hisab ${PersisPrayer.methodName} &middot; <a href='https://times.persis.or.id' target='_blank'>times.persis.or.id</a>
+                            <br>
+                            Berbasis <a href='https://github.com/novalagung/muslimboard' target='_blank'>Muslim Board</a> oleh Noval Agung Prayogo (MIT)
                             <br>
                             ${Utility.now().format("YYYY")} | <a href='${Constant.meta.homepageLink}' target='_blank'>${Constant.meta.homepageLink}</a>
                             <br>
@@ -2785,7 +2875,7 @@
             }
             localStorage.setItem(keyOfNewVersionMessage, 'true')
 
-            const url = `https://api.github.com/repos/novalagung/muslimboard/releases`
+            const url = `https://api.github.com/repos/PersisLabs/persis-times-board/releases`
             const response = await Utility.fetch(url)
             const result = await response.json()
             if (!result[0]) {

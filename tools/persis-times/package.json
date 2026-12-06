@@ -1,0 +1,12 @@
+{
+  "name": "persis-times-board-bundle",
+  "private": true,
+  "description": "Bundle @persislabs/persis-times menjadi IIFE untuk extension (global window.PersisTimes)",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=PersisTimes --legal-comments=eof --outfile=../../extension/assets/3rd-parties/persis-times/persis-times.min.js"
+  },
+  "devDependencies": {
+    "@persislabs/persis-times": "0.3.0",
+    "esbuild": "^0.25.0"
+  }
+}
