@@ -8,9 +8,9 @@
     "newtab": "index.html"
   },
   "icons": {
-    "16": "assets/internal/images/logo-16.jpg",
-    "48": "assets/internal/images/logo-48.jpg",
-    "128": "assets/internal/images/logo-128.jpg"
+    "16": "assets/internal/images/logo-16.png",
+    "48": "assets/internal/images/logo-48.png",
+    "128": "assets/internal/images/logo-128.png"
   },
   "permissions": [
     "geolocation",
