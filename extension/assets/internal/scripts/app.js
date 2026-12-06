@@ -569,15 +569,17 @@
                 return cached
             }
 
-            const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=location-search&q=${encodeURIComponent(normalized)}&limit=10&browserID=${Utility.getBrowserUuid()}`
-            const response = await Utility.fetch(url)
-            const result = await response.json()
-            if (result.status_code != 200 || !Array.isArray(result.data)) {
-                throw new Error(result.error_message || I18n.getText('promptManualLocationSearchError'))
+            // gazetteer PERSIS Labs (offline), pengganti op=location-search upstream
+            let results
+            try {
+                results = await PersisGeo.search(normalized, 10)
+            } catch (err) {
+                Utility.error(err)
+                throw new Error(I18n.getText('promptManualLocationSearchError'))
             }
 
-            this.setLocationSearchCache.call(this, normalized, result.data)
-            return result.data
+            this.setLocationSearchCache.call(this, normalized, results)
+            return results
         },
 
         formatLocationSearchResult(location) {
@@ -704,19 +706,15 @@
             let data = await Utility.getLatestData(key, async (resolve) => {
                 const month = parseInt(Utility.now().format('MM'), 10)
                 const year = Utility.now().year()
-                // jadwal dihitung lokal dengan hisab PERSIS Times; webservice upstream hanya
-                // dipakai untuk nama alamat (reverse geocode) dan boleh gagal / offline.
+                // jadwal dihitung lokal dengan hisab PERSIS Times; nama alamat dari gazetteer
+                // PERSIS Labs (offline). Tidak ada data lokasi yang dikirim ke server.
                 let address = options.address || ''
                 let countryCode = options.countryCode || ''
                 if (!address) {
                     try {
-                        const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=shalat-schedule-by-coordinate&latitude=${lat}&longitude=${lon}&month=${month}&year=${year}&browserID=${Utility.getBrowserUuid()}`
-                        const response = await Utility.fetch(url)
-                        const result = await response.json()
-                        if (result?.status_code == 200) {
-                            address = result.data?.address || ''
-                            countryCode = result.data?.countryCode || countryCode
-                        }
+                        const reversed = await PersisGeo.reverse(lat, lon)
+                        address = reversed.address
+                        countryCode = reversed.countryCode || countryCode
                     } catch (err) {
                         Utility.log('reverse geocode failed, continue with coordinate only', err)
                     }
@@ -760,40 +758,10 @@
 
         // koordinat untuk kab/kota dari daftar Kemenag (data-location-id.json)
         async resolveLocationIDCoordinate(province, kabko, locationID) {
-            const cacheKey = `data-persis-location-coordinate-${locationID}`
-            try {
-                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null')
-                if (cached && Number.isFinite(cached.latitude) && Number.isFinite(cached.longitude)) {
-                    return cached
-                }
-            } catch (err) {
-                localStorage.removeItem(cacheKey)
-            }
-
-            const cityName = String(kabko || '')
-                .replace(/^\s*(KAB\.?|KABUPATEN|KOTA)\s+/i, '')
-                .trim()
-            const url = `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=location-search&q=${encodeURIComponent(cityName)}&limit=10&browserID=${Utility.getBrowserUuid()}`
-            const response = await Utility.fetch(url)
-            const result = await response.json()
-            const items = (result?.data || []).filter((each) => String(each.countryCode).toUpperCase() === 'ID')
-            if (!items.length) {
+            const coordinate = await PersisGeo.kemenagCoordinate(locationID)
+            if (!coordinate) {
                 throw new Error(`koordinat untuk ${kabko} tidak ditemukan`)
             }
-
-            const isKota = /^\s*KOTA\b/i.test(kabko)
-            const normalizedCity = cityName.toLowerCase()
-            const match = items.find((each) => String(each.admin2Name || '').toLowerCase().indexOf(normalizedCity) > -1
-                    && (/^kota\b/i.test(each.admin2Name || '') === isKota))
-                || items.find((each) => String(each.admin2Name || '').toLowerCase().indexOf(normalizedCity) > -1)
-                || items[0]
-
-            const coordinate = {
-                latitude: Number(match.latitude),
-                longitude: Number(match.longitude),
-                timezone: match.timezone || 'Asia/Jakarta',
-            }
-            localStorage.setItem(cacheKey, JSON.stringify(coordinate))
             return coordinate
         },
 
@@ -807,7 +775,7 @@
             let data = await Utility.getLatestData(key, async (resolve) => {
                 const month = parseInt(Utility.now().format('MM'), 10)
                 const year = Utility.now().year()
-                // kab/kota Kemenag tidak punya koordinat: cari sekali lewat location-search, lalu cache
+                // kab/kota Kemenag: koordinat ibu kota kab/kota dari gazetteer PERSIS Labs
                 const coordinate = await this.resolveLocationIDCoordinate.call(this, province, kabko, locationID)
                 resolve(PersisPrayer.buildResponse({
                     latitude: coordinate.latitude,
@@ -1422,7 +1390,7 @@
                 Utility.log('fetching remote data background')
                 const key = `data-background-remote-${Constant.meta.version}`
                 const data = await Utility.getLatestData(key, async (resolve) => {
-                    const url = `${Constant.app.baseUrlGithub}/data-background.json?v=${Constant.meta.version}.${Utility.now().format('YYYY-MM-DD')}`
+                    const url = `${Constant.app.baseUrlData}/data-background.json?v=${Constant.meta.version}.${Utility.now().format('YYYY-MM-DD')}`
                     const result = await Utility.fetchJsonDataFile(url)
                     if (!Array.isArray(result.content) || result.content.length === 0) {
                         throw new Error(`background data has no content: ${url}`)
@@ -1620,7 +1588,7 @@
                 Utility.log(`fetching remote data (${I18n.getSelectedLocale()}) content`)
                 const key = `data-content-${I18n.getSelectedLocale()}-remote-${Constant.meta.version}`
                 const data = await Utility.getLatestData(key, async (resolve) => {
-                    const url = `${Constant.app.baseUrlGithub}/data-content-${I18n.getSelectedLocale()}.json?v=${Constant.meta.version}.${Utility.now().format('YYYY-MM-DD')}`
+                    const url = `${Constant.app.baseUrlData}/data-content-${I18n.getSelectedLocale()}.json?v=${Constant.meta.version}.${Utility.now().format('YYYY-MM-DD')}`
                     const result = await Utility.fetchJsonDataFile(url)
                     if (!Array.isArray(result.content) || result.content.length === 0) {
                         throw new Error(`content data has no items: ${url}`)
@@ -2059,7 +2027,7 @@
 
             $.ajax({
                 type: 'GET',
-                url: `${Constant.app.baseUrlWebService}/muslimboard-api?v=${Constant.meta.version}&op=ping&browserID=${Utility.getBrowserUuid()}`,
+                url: `${Constant.app.baseUrlData}/ping.json?t=${Date.now()}`,
                 success: () => {
                     internetStatus(navigator.onLine ? 'online' : 'offline')()
                     window.addEventListener('online', internetStatus('online'))

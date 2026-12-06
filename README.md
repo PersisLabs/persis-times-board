@@ -11,6 +11,7 @@ Proyek ini adalah fork dari [Muslim Board](https://github.com/novalagung/muslimb
 | Sumber jadwal salat | API server (Aladhan / Kemenag) | Dihitung **lokal di browser** dengan [`@persislabs/persis-times`](https://github.com/PersisLabs/falak-libs/tree/main/packages/persis-times) |
 | Metode | Bisa dipilih (MWL, ISNA, Kemenag, ...) | Tetap **Persatuan Islam**: subuh −20°, isya −18°, hisab VSOP87D + ELPMPP02 |
 | Offline | Butuh cache dari server | Jadwal tetap bisa dihitung tanpa internet |
+| Pencarian kota & nama alamat | API server Muslim Board | Offline, gazetteer GeoNames dibundel (518 kab/kota Kemenag, ~9 rb kecamatan/desa, ~34 rb kota dunia) |
 | Ketinggian lokasi | Tidak dipakai | Dipakai bila GPS memberikan ketinggian |
 | Tanggal Hijriah | `moment-hijri` (Umm al-Qura) | Kalender PERSIS, kriteria **MABIMS** (tinggi hilal ≥ 3°, elongasi ≥ 6,4°), dihitung lokal |
 
@@ -20,7 +21,7 @@ Mode lokasi yang didukung:
 - **Manual (kab/kota Indonesia)**: koordinat kab/kota dicari sekali lalu disimpan di `localStorage`.
 - **Manual (cari kota di seluruh dunia)**: koordinat dan zona waktu kota yang dipilih.
 
-> Catatan: webservice upstream `muslimboard-api.novalagung.com` sementara masih dipakai untuk nama alamat (reverse geocode), pencarian kota, serta konten kutipan & gambar latar. Jadwal salat **tidak** lagi diambil dari sana.
+> Tidak ada server: pencarian kota, nama alamat, dan koordinat kab/kota memakai gazetteer **GeoNames** (CC BY 4.0) yang dibundel (`extension/data/data-gazetteer.json`, dibangun dengan `tools/gazetteer/build.py`). Data kutipan & latar diambil dari repo ini lewat `raw.githubusercontent.com`.
 
 ## Instalasi lokal (unpacked)
 
@@ -41,6 +42,13 @@ npm run build
 
 Kode integrasinya ada di `extension/assets/internal/scripts/persis-prayer.js`. Output-nya dibuat sama bentuknya dengan respons API upstream, jadi alur cache & render di `app.js` tidak berubah.
 
+## Memperbarui gazetteer lokasi
+
+```bash
+cd /tmp && for f in cities15000.zip ID.zip admin1CodesASCII.txt countryInfo.txt; do curl -sLO https://download.geonames.org/export/dump/$f; done && unzip -o cities15000.zip && unzip -o ID.zip
+python3 <repo>/tools/gazetteer/build.py /tmp
+```
+
 ## Rilis
 
 ```bash
@@ -52,12 +60,14 @@ Kode integrasinya ada di `extension/assets/internal/scripts/persis-prayer.js`. O
 - `extension/`: source extension (Chrome, Edge, Firefox; `manifests/` per browser)
 - `tools/persis-times/`: skrip bundle library PERSIS Times
 - `macos/`: wrapper Safari (macOS) dari upstream
-- `webservice/`: backend upstream Muslim Board (Go), tidak dipakai untuk jadwal salat
+- `tools/gazetteer/`: pembangun gazetteer lokasi dari GeoNames
+- `webservice/`: backend upstream Muslim Board (Go), **tidak dipakai** oleh extension ini
 
 ## Kredit & lisensi
 
 - [Muslim Board](https://github.com/novalagung/muslimboard), © Noval Agung Prayogo, MIT
 - [falak-libs / persis-times](https://github.com/PersisLabs/falak-libs), PERSIS Labs
 - Hisab PERSIS Times: Dewan Hisab & Rukyat PP PERSIS
+- Data lokasi: [GeoNames](https://www.geonames.org), CC BY 4.0
 
 Dirilis dengan lisensi [MIT](LICENSE).

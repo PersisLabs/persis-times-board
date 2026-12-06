@@ -41,6 +41,7 @@ Fitur:
 - Jadwal salat hisab PERSIS Times (metode Persatuan Islam: subuh −20°, isya −18°), dihitung langsung di perangkat Anda dengan library resmi PERSIS Labs, sehingga tetap tampil saat offline.
 - Tanggal Hijriah menurut kalender PERSIS, kriteria MABIMS (tinggi hilal ≥ 3°, elongasi ≥ 6,4°).
 - Lokasi otomatis (GPS, termasuk ketinggian bila tersedia) atau manual: pilih kab/kota di Indonesia atau cari kota di seluruh dunia, lengkap dengan zona waktu WIB/WITA/WIT.
+- Privasi terjaga: pencarian kota dan nama alamat juga diproses offline, lokasi Anda tidak dikirim ke server mana pun.
 - Hitung mundur dan pengingat menjelang waktu salat.
 - Kutipan Al-Qur'an dan hadits yang berganti otomatis.
 - Todo list dengan tautan yang bisa diklik, plus impor/ekspor.
@@ -59,6 +60,7 @@ Features:
 - PERSIS Times prayer schedule (Persatuan Islam method: Fajr −20°, Isha −18°), calculated on your device with PERSIS Labs' official library, so it keeps working offline.
 - Hijri date from the PERSIS calendar, MABIMS criteria (moon altitude ≥ 3°, elongation ≥ 6.4°).
 - Automatic location (GPS, including elevation when available) or manual: pick an Indonesian regency/city or search any city worldwide, with the correct time zone.
+- Private by design: city search and address lookup also run offline; your location is never sent to any server.
 - Countdown and reminder before each prayer.
 - Rotating Qur'an and hadith quotes.
 - Todo list with clickable links and import/export.
@@ -79,16 +81,14 @@ Built by PERSIS Labs on top of the open-source Muslim Board by Noval Agung Prayo
 
 | Izin | Justifikasi |
 |---|---|
-| `geolocation` | Menentukan koordinat pengguna untuk menghitung jadwal salat secara lokal. Opsional; pengguna bisa memilih lokasi manual. |
+| `geolocation` | Menentukan koordinat pengguna untuk menghitung jadwal salat secara lokal di perangkat. Koordinat tidak dikirim ke server mana pun. Opsional; pengguna bisa memilih lokasi manual. |
 | `notifications` | Menampilkan pengingat menjelang waktu salat. |
 | `alarms` | Menjadwalkan pemeriksaan waktu salat untuk pengingat. |
 | `storage` | Menyimpan pengaturan, cache jadwal, dan todo list di perangkat. |
 | New tab override | Fungsi utama extension: dashboard ditampilkan di tab baru. |
-| Remote code | **Tidak.** Semua JavaScript dibundel di dalam paket; yang diambil dari jaringan hanya data JSON (kutipan, alamat) dan gambar. |
+| Remote code | **Tidak.** Semua JavaScript dibundel di dalam paket; yang diambil dari jaringan hanya data JSON (kutipan, daftar gambar) dan gambar. |
 
-**Data usage (centang):**
-- [x] **Location**: koordinat dikirim ke layanan pihak ketiga Muslim Board API hanya untuk reverse geocoding & pencarian kota (lihat PRIVACY.md)
-- [ ] Personally identifiable info, health, financial, authentication, personal communications, web history, user activity, website content: **tidak dikumpulkan**
+**Data usage:** **jangan centang apa pun.** Extension tidak mengumpulkan data pengguna; lokasi hanya diproses di perangkat dan tidak pernah dikirim (lihat PRIVACY.md).
 
 **Sertifikasi (centang ketiganya):**
 - [x] Data tidak dijual ke pihak ketiga di luar kasus penggunaan yang disetujui
@@ -103,5 +103,4 @@ Built by PERSIS Labs on top of the open-source Muslim Board by Noval Agung Prayo
 - [ ] Jalankan `./release.sh` lalu unggah `release/persis-times-board-chrome-v1.0.0.zip`
 - [ ] Unggah aset grafis dari `resources/webstore/`
 - [ ] Isi tab Privacy practices sesuai bagian di atas
-- [ ] Pertimbangkan izin dari pengelola Muslim Board untuk memakai `muslimboard-api.novalagung.com` di extension terpisah, atau ganti dengan layanan PERSIS Labs sebelum rilis publik
 - [ ] Untuk Edge Add-ons dan Firefox Add-ons, pakai zip `edge`/`firefox` dari `release/` dengan teks yang sama

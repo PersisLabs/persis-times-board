@@ -9,8 +9,8 @@ const Constant = {
         email: 'labs@persis.or.id',
     },
     app: {
-        baseUrlWebService: 'https://muslimboard-api.novalagung.com',
-        baseUrlGithub: 'https://muslimboard.novalagung.com/extension/data',
+        // data kutipan & latar di-host di repo PersisLabs (bisa diperbarui tanpa rilis extension)
+        baseUrlData: 'https://raw.githubusercontent.com/PersisLabs/persis-times-board/main/extension/data',
         feedbackOrBugReportUrl: 'https://github.com/PersisLabs/persis-times-board/issues',
         debug: (() => !('update_url' in chrome.runtime.getManifest()))(),
         timeoutDuration: Utility.seconds(5),
@@ -21,6 +21,7 @@ const Constant = {
             'Jadwal salat dihitung dengan hisab PERSIS Times (DHR PP PERSIS)',
             'Tanggal Hijriah memakai kalender PERSIS (kriteria MABIMS)',
             'Perhitungan berjalan lokal di browser, tetap tampil saat offline',
+            'Pencarian kota & nama alamat offline, lokasi tidak dikirim ke server',
             'Rilis perdana PERSIS Times Board, berbasis Muslim Board'
         ]
     },

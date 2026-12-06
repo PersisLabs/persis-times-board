@@ -140,16 +140,6 @@
             }
         },
         {
-            "id": "13",
-            "url": "https://cdn.novalagung.com/muslimboard/images/l85szo5xb9upzk8znkuz.jpg",
-            "urlLocal": "assets/internal/images/photo-HNCK2127.jpg",
-            "source": "https://picjumbo.com/modern-black-and-white-home-office-workspace/",
-            "author": {
-                "name": "Viktor Hanacek",
-                "profile": "http://viktorhanacek.com/"
-            }
-        },
-        {
             "id": "14",
             "url": "https://images.unsplash.com/photo-1420768255295-e871cbf6eb81?q=50&fm=jpg&w=3440&fit=max",
             "urlLocal": "assets/internal/images/photo-1420768255295-e871cbf6eb81.jpeg",
@@ -157,16 +147,6 @@
             "author": {
                 "name": "Robert Lamb",
                 "profile": "https://unsplash.com/@chopscreative"
-            }
-        },
-        {
-            "id": "15",
-            "url": "https://cdn.novalagung.com/muslimboard/images/vewkqa7u1j14g3itceio.jpg",
-            "urlLocal": "assets/internal/images/photo-1414788020357-3690cfdab669.jpeg",
-            "source": "https://wallpapercave.com/w/wp7465193",
-            "author": {
-                "name": "WallpaperCave",
-                "profile": "http://wallpapercave.com"
             }
         },
         {
@@ -180,16 +160,6 @@
             "position": {
                 "horizontal": "center",
                 "vertical": "15%"
-            }
-        },
-        {
-            "id": "17",
-            "url": "https://cdn.novalagung.com/muslimboard/images/z9a3kgcb9hb9cb6ourl0.jpg",
-            "urlLocal": "assets/internal/images/photo-F9g2FiPUSyC7IybhyI2p_09.jpg",
-            "source": "https://pxhere.com/id/photo/946295",
-            "author": {
-                "name": "pxhere",
-                "profile": "https://pxhere.com"
             }
         },
         {
@@ -231,15 +201,6 @@
             "position": {
                 "horizontal": "center",
                 "vertical": "bottom"
-            }
-        },
-        {
-            "id": "22",
-            "url": "https://cdn.novalagung.com/muslimboard/images/qkghcofnqtqn8xuix2mp.jpg",
-            "source": "https://stock.adobe.com/id/images/abstract-black-holes-in-space-with-blue-spiral-cloud-on-black-background/382288944",
-            "author": {
-                "name": "AITTHIPHONG",
-                "profile": "https://stock.adobe.com/id/contributor/206571084/aitthiphong"
             }
         },
         {
@@ -478,87 +439,12 @@
             }
         },
         {
-            "id": "46",
-            "url": "https://cdn.novalagung.com/muslimboard/images/m4aa5slhg9fdcmuvtu0j.jpg",
-            "source": "https://flic.kr/p/vmvP9z",
-            "author": {
-                "name": "Agung Hari Wijaya",
-                "profile": "https://www.flickr.com/photos/a9un9hari"
-            },
-            "position": {
-                "horizontal": "center",
-                "vertical": "0%"
-            }
-        },
-        {
-            "id": "47",
-            "url": "https://cdn.novalagung.com/muslimboard/images/jhxfc0rs5851w6cwbsch.jpg",
-            "source": "https://www.freepik.com/free-photo/illustration-galaxy-explosion-space_24345616.htm",
-            "author": {
-                "name": "wirestock",
-                "profile": "https://www.freepik.com/author/wirestock"
-            }
-        },
-        {
-            "id": "48",
-            "url": "https://cdn.novalagung.com/muslimboard/images/mqwzmrvegsweuiguvnxo.jpg",
-            "source": "https://flic.kr/p/s84yBX",
-            "author": {
-                "name": "Agung Hari Wijaya",
-                "profile": "https://www.flickr.com/photos/a9un9hari"
-            },
-            "position": {
-                "horizontal": "center",
-                "vertical": "30%"
-            }
-        },
-        {
-            "id": "49",
-            "url": "https://cdn.novalagung.com/muslimboard/images/hijoncgvb4gxxhfelqsy.jpg",
-            "source": "https://flic.kr/p/rpH2Ln",
-            "author": {
-                "name": "Agung Hari Wijaya",
-                "profile": "https://www.flickr.com/photos/a9un9hari"
-            }
-        },
-        {
             "id": "50",
             "url": "https://images.unsplash.com/photo-1607398202930-f4c68d729323?q=50&fm=jpg&w=3440&fit=max",
             "source": "https://unsplash.com/photos/lZOGde6okcA",
             "author": {
                 "name": "𝐀𝐇𝐌𝐄𝐃 ッ",
                 "profile": "https://unsplash.com/@ahd93y"
-            }
-        },
-        {
-            "id": "51",
-            "url": "https://cdn.novalagung.com/muslimboard/images/swlc5bxfxqufyz7egpca.jpg",
-            "source": "https://www.flickr.com/photos/romainguy/42597187025/",
-            "author": {
-                "name": "Romain Guy",
-                "profile": "https://www.flickr.com/photos/romainguy"
-            },
-            "position": {
-                "horizontal": "center",
-                "vertical": "top"
-            }
-        },
-        {
-            "id": "52",
-            "url": "https://cdn.novalagung.com/muslimboard/images/z3syqfvm5idfx3nlbh1f.jpg",
-            "source": "https://www.flickr.com/photos/romainguy/45396735565/",
-            "author": {
-                "name": "Romain Guy",
-                "profile": "https://www.flickr.com/photos/romainguy"
-            }
-        },
-        {
-            "id": "53",
-            "url": "https://cdn.novalagung.com/muslimboard/images/rbdvln2yipvxoxvzx4i5.jpg",
-            "source": "#",
-            "author": {
-                "name": "Muhamad Fadlurrahman",
-                "profile": "https://www.instagram.com/fadlur.id"
             }
         },
         {
@@ -601,19 +487,6 @@
             "author": {
                 "name": "Masjid Pogung Dalangan",
                 "profile": "https://unsplash.com/@masjidmpd"
-            },
-            "position": {
-                "horizontal": "center",
-                "vertical": "top"
-            }
-        },
-        {
-            "id": "58",
-            "url": "https://cdn.novalagung.com/muslimboard/images/fejk7fpbuys4qxyv7a3p.jpg",
-            "source": "https://unsplash.com/photos/man-waving-flag-D9lCSvUcErk",
-            "author": {
-                "name": "Ahmed Abu Hameeda",
-                "profile": "https://unsplash.com/@ahmed96"
             },
             "position": {
                 "horizontal": "center",

@@ -6,9 +6,9 @@ PERSIS Times Board adalah extension browser yang mengganti halaman tab baru deng
 
 ## Ringkasan
 
-- **Jadwal salat dan tanggal Hijriah dihitung di perangkat Anda.** Untuk perhitungan itu, koordinat Anda tidak dikirim ke server PERSIS Labs.
+- **Jadwal salat, tanggal Hijriah, pencarian kota, dan nama alamat semuanya diproses di perangkat Anda.** Koordinat lokasi Anda **tidak pernah dikirim** ke server mana pun.
 - PERSIS Labs **tidak** menjalankan server untuk extension ini dan **tidak** mengumpulkan, menyimpan, menjual, atau membagikan data pribadi Anda.
-- Ada beberapa layanan pihak ketiga yang tetap dihubungi; rinciannya di bawah.
+- Extension hanya mengunduh konten publik (kutipan, gambar latar, info versi); rinciannya di bawah.
 
 ## Data yang disimpan di perangkat Anda
 
@@ -18,21 +18,22 @@ Data berikut hanya ada di browser Anda (`localStorage` / IndexedDB) dan terhapus
 - Pilihan bahasa dan pengaturan tampilan
 - Catatan/todo list
 - Gambar latar yang Anda unggah sendiri
-- ID acak browser (UUID) yang dibuat oleh extension
 
-## Data yang dikirim ke pihak ketiga
+## Koneksi ke layanan lain
 
-| Layanan | Data yang dikirim | Untuk apa |
-|---|---|---|
-| `muslimboard-api.novalagung.com` (layanan Muslim Board, dikelola Noval Agung Prayogo) | Koordinat lokasi atau kata kunci pencarian kota, ID acak browser, versi extension | Mengubah koordinat menjadi nama alamat dan mencari kota. **Bukan** untuk menghitung jadwal salat. |
-| `muslimboard.novalagung.com`, `cdn.novalagung.com`, `images.unsplash.com` | Permintaan HTTP biasa (alamat IP, user agent) | Mengambil kutipan Islami dan gambar latar |
-| `api.github.com` | Permintaan HTTP biasa | Memeriksa apakah ada versi baru extension |
+Tidak ada data pribadi atau lokasi yang dikirim. Extension hanya mengunduh konten publik:
 
-Setiap layanan di atas tunduk pada kebijakan privasinya masing-masing. Bila lokasi otomatis tidak diizinkan, Anda tetap bisa memilih lokasi secara manual.
+| Layanan | Untuk apa |
+|---|---|
+| `raw.githubusercontent.com` (repositori PersisLabs) | Mengunduh kutipan Islami & daftar gambar latar terbaru, serta mengecek koneksi internet |
+| `images.unsplash.com` | Mengunduh gambar latar |
+| `api.github.com` | Memeriksa apakah ada versi baru extension |
+
+Permintaan tersebut adalah permintaan HTTP biasa; layanan di atas dapat mencatat alamat IP dan user agent sesuai kebijakan privasinya masing-masing. Data nama tempat untuk pencarian kota dan nama alamat berasal dari [GeoNames](https://www.geonames.org) (CC BY 4.0) dan sudah disertakan di dalam extension.
 
 ## Izin browser yang diminta
 
-- **geolocation**: menentukan lokasi untuk menghitung jadwal salat (opsional; bisa diganti dengan lokasi manual)
+- **geolocation**: menentukan lokasi untuk menghitung jadwal salat di perangkat (opsional; bisa diganti dengan lokasi manual). Koordinat tidak dikirim ke mana pun.
 - **notifications** & **alarms**: pengingat menjelang waktu salat
 - **storage**: menyimpan pengaturan, cache, dan catatan di perangkat
 - **Penggantian tab baru (`chrome_url_overrides`)**: menampilkan dashboard setiap membuka tab baru
@@ -49,4 +50,4 @@ Perubahan kebijakan ini akan dicatat di [repositori GitHub](https://github.com/P
 
 # Privacy Policy (English summary)
 
-PERSIS Times Board calculates prayer times and the Hijri calendar **locally in your browser**; PERSIS Labs runs no server for this extension and collects no personal data. Settings, notes, caches and uploaded backgrounds stay in your browser storage. Your coordinates or city search query, a random browser ID and the extension version are sent to the third-party Muslim Board API (`muslimboard-api.novalagung.com`) **only** for reverse geocoding and city search. Quotes and background images are fetched from `muslimboard.novalagung.com`, `cdn.novalagung.com` and `images.unsplash.com`, and update checks go to `api.github.com`. No data is sold or used for advertising. Contact: labs@persis.or.id.
+PERSIS Times Board calculates prayer times and the Hijri calendar, searches cities and resolves addresses **entirely in your browser**, using bundled GeoNames data (CC BY 4.0). Your location is **never sent** to any server, and PERSIS Labs runs no server for this extension. Settings, notes, caches and uploaded backgrounds stay in your browser storage. The extension only downloads public content: quotes and background lists from PersisLabs' GitHub repository (`raw.githubusercontent.com`, also used as a connectivity check), images from `images.unsplash.com`, and update info from `api.github.com`. No data is collected, sold or used for advertising. Contact: labs@persis.or.id.
